@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 class AppUrls {
   static AppUrls? _instance;
 
@@ -8,6 +10,11 @@ class AppUrls {
     return _instance!;
   }
 
-  String get sisteminhaLogo =>
-      'https://firebasestorage.googleapis.com/v0/b/sisteminha-app-20c6b.appspot.com/o/sisteminha_images%2Fsisteminha_logo.png?alt=media&token=780b0df6-4a89-49e6-9586-a4427f6ea349';
+  static const _sisteminhaLogoAsset = 'assets/images/sisteminha_icone.png';
+
+  /// Foto de perfil do usuário ou, se ele não tiver, a logo local do app.
+  ImageProvider profileImage(String? photoURL) =>
+      photoURL != null && photoURL.isNotEmpty
+          ? NetworkImage(photoURL)
+          : const AssetImage(_sisteminhaLogoAsset);
 }

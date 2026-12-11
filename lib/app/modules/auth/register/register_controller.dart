@@ -56,7 +56,7 @@ class RegisterController extends DefaultChangeNotifier {
   set minhocario(bool minhocario) => _minhocario = minhocario;
   set composteira(bool? composteira) => _composteira = composteira;
 
-  LocationModel? get location => _location!;
+  LocationModel? get location => _location;
   DateTime get installationDate => _installationDate!;
 
   Future<void> myLocation() async {
@@ -159,7 +159,8 @@ class RegisterController extends DefaultChangeNotifier {
 
       _logger.i("Endereço obtido com sucesso: $address");
 
-      success();
+      // Não chama success(): a tela de cadastro trata isSuccess como
+      // "conta criada" e navegaria para a home sem registrar o usuário.
 
       _logger.d("=== Processo myLocation concluído com sucesso ===");
     } on PlatformException catch (e) {

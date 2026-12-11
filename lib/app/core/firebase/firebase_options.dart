@@ -50,19 +50,18 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyC98QNqgmqLJz3htK_CWdiUUtHtIGSTlak',
-    appId: '1:895504342243:android:1b83d760266ac86f33b9d6',
-    messagingSenderId: '895504342243',
-    projectId: 'sisteminha-app-20c6b',
-    storageBucket: 'sisteminha-app-20c6b.appspot.com',
+    apiKey: 'AIzaSyAaMg3xo3CRHAo8ynGjT0kQMOjRmv1KUSg',
+    appId: '1:1029532340324:android:dd1cb3a840cb6657928f71',
+    messagingSenderId: '1029532340324',
+    projectId: 'sisteminha-forum-teste',
+    storageBucket: 'sisteminha-forum-teste.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyC76uDcn7bkGIjO2pHJoVTwEGHnwxTOTSg',
-    appId: '1:895504342243:ios:8b89752b6f76edfe33b9d6',
-    messagingSenderId: '895504342243',
-    projectId: 'sisteminha-app-20c6b',
-    storageBucket: 'sisteminha-app-20c6b.appspot.com',
+    apiKey: 'AIzaSyBbKcJKdndJk2_32pOgr5Z6hpq-X1hM61w',
+    appId: '1:1029532340324:ios:e93ed68ccff88772928f71',
+    messagingSenderId: '1029532340324',
+    projectId: 'sisteminha-forum-teste',
+    storageBucket: 'sisteminha-forum-teste.firebasestorage.app',
     iosBundleId: 'br.com.sisteminhacomunidades.sisteminhaApp',
   );
 }

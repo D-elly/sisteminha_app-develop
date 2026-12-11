@@ -301,8 +301,12 @@ class _RegisterPage2State extends State<RegisterPage2> with Loader, Messages {
                     await registerController.myLocation();
 
                     if (registerController.location != null) {
-                      _locationEC.text = await SisteminhaAppNavigator.to
-                          .pushNamed('/location_detail') as String;
+                      final address = await SisteminhaAppNavigator.to
+                          .pushNamed('/location_detail') as String?;
+
+                      if (mounted && address != null) {
+                        _locationEC.text = address;
+                      }
 
                       return;
                     }

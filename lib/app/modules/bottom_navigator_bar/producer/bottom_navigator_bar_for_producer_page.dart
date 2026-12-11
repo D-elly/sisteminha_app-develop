@@ -91,14 +91,13 @@ class _BottomNavigatorBarForProducerPageState
               icon: IconBottomNavigatorBar(
                 pageIndex: 3,
                 selectedIndex: _selectedIndex,
-                icon: Selector<SisteminhaAppAuthProvider, String>(
+                icon: Selector<SisteminhaAppAuthProvider, String?>(
                   selector: (context, sisteminhaAppAuthProvider) {
-                    return sisteminhaAppAuthProvider.user?.photoURL ??
-                        AppUrls.i.sisteminhaLogo;
+                    return sisteminhaAppAuthProvider.user?.photoURL;
                   },
                   builder: (_, value, __) {
                     return CircleAvatar(
-                      backgroundImage: NetworkImage(value),
+                      backgroundImage: AppUrls.i.profileImage(value),
                     );
                   },
                 ),

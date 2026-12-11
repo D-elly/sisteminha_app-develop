@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "895504342243",
-    "project_id": "sisteminha-app-20c6b",
-    "storage_bucket": "sisteminha-app-20c6b.appspot.com"
+    "project_number": "1029532340324",
+    "project_id": "sisteminha-forum-teste",
+    "storage_bucket": "sisteminha-forum-teste.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:895504342243:android:1b83d760266ac86f33b9d6",
+        "mobilesdk_app_id": "1:1029532340324:android:dd1cb3a840cb6657928f71",
         "android_client_info": {
           "package_name": "br.com.sisteminhacomunidades.sisteminha_app"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyC98QNqgmqLJz3htK_CWdiUUtHtIGSTlak"
+          "current_key": "AIzaSyAaMg3xo3CRHAo8ynGjT0kQMOjRmv1KUSg"
         }
       ],
       "services": {

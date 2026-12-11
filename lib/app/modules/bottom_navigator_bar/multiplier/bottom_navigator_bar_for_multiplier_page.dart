@@ -121,14 +121,13 @@ class _BottomNavigatorBarForMultiplierPageState
               icon: IconBottomNavigatorBar(
                 pageIndex: 5,
                 selectedIndex: _selectedIndex,
-                icon: Selector<SisteminhaAppAuthProvider, String>(
+                icon: Selector<SisteminhaAppAuthProvider, String?>(
                   selector: (context, sisteminhaAppAuthProvider) {
-                    return sisteminhaAppAuthProvider.user?.photoURL ??
-                        AppUrls.i.sisteminhaLogo;
+                    return sisteminhaAppAuthProvider.user?.photoURL;
                   },
                   builder: (_, value, __) {
                     return CircleAvatar(
-                      backgroundImage: NetworkImage(value),
+                      backgroundImage: AppUrls.i.profileImage(value),
                     );
                   },
                 ),

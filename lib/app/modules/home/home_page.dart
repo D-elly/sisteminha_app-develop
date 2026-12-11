@@ -38,17 +38,16 @@ class HomePage extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   children: [
-                    Selector<SisteminhaAppAuthProvider, String>(
+                    Selector<SisteminhaAppAuthProvider, String?>(
                       selector: (context, sisteminhaAppAuthProvider) {
-                        return sisteminhaAppAuthProvider.user?.photoURL ??
-                            AppUrls.i.sisteminhaLogo;
+                        return sisteminhaAppAuthProvider.user?.photoURL;
                       },
                       builder: (_, value, __) {
                         return SizedBox(
                           width: 64,
                           height: 64,
                           child: CircleAvatar(
-                            backgroundImage: NetworkImage(value),
+                            backgroundImage: AppUrls.i.profileImage(value),
                           ),
                         );
                       },

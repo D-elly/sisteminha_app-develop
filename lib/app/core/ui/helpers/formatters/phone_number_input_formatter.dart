@@ -1,26 +1,15 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 
+/// Formata um telefone brasileiro como (DD) NNNNN-NNNN enquanto é digitado.
 class PhoneNumberInputFormatter extends TextInputFormatter {
+  static const _maxDigits = 11;
+
   @override
   TextEditingValue formatEditUpdate(
       TextEditingValue oldValue, TextEditingValue newValue) {
-    final text = newValue.text;
-
-    String digitsOnly = text.replaceAll(RegExp(r'\D'), '');
-
-    String formatted = '';
-
-    if (digitsOnly.isNotEmpty) {
-      formatted += '(${digitsOnly.substring(0, 2)}';
-    }
-
-    if (digitsOnly.length >= 3) {
-      formatted += ') ${digitsOnly.substring(2, 7)}';
-    }
-
-    if (digitsOnly.length >= 8) {
-      formatted += '-${digitsOnly.substring(7, 11)}';
-    }
+    final formatted = formatNumber(newValue.text);
 
     return TextEditingValue(
       text: formatted,
@@ -29,20 +18,15 @@ class PhoneNumberInputFormatter extends TextInputFormatter {
   }
 
   String formatNumber(String number) {
-    String formatted = '';
+    var digits = number.replaceAll(RegExp(r'\D'), '');
+    digits = digits.substring(0, min(digits.length, _maxDigits));
 
-    if (number.isNotEmpty) {
-      formatted += '(${number.substring(0, 2)}';
+    if (digits.isEmpty) return '';
+    if (digits.length <= 2) return '($digits';
+    if (digits.length <= 7) {
+      return '(${digits.substring(0, 2)}) ${digits.substring(2)}';
     }
-
-    if (number.length >= 3) {
-      formatted += ') ${number.substring(2, 7)}';
-    }
-
-    if (number.length >= 8) {
-      formatted += '-${number.substring(7, 11)}';
-    }
-
-    return formatted;
+    return '(${digits.substring(0, 2)}) ${digits.substring(2, 7)}'
+        '-${digits.substring(7)}';
   }
 }
