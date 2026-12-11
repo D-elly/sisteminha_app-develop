@@ -1,0 +1,25 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "sisteminha-app-20c6b",
+          "appId": "1:895504342243:android:1b83d760266ac86f33b9d6",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "sisteminha-app-20c6b",
+          "configurations": {
+            "android": "1:895504342243:android:1b83d760266ac86f33b9d6",
+            "ios": "1:895504342243:ios:8b89752b6f76edfe33b9d6"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}
