@@ -39,7 +39,8 @@ class SisteminhaModel {
   factory SisteminhaModel.fromMap(Map<String, dynamic> map) {
     return SisteminhaModel(
       installationDate:
-          DateTime.parse(map['installationDate'] ?? DateTime.now()),
+          DateTime.tryParse(map['installationDate'] as String? ?? '') ??
+              DateTime.now(),
       totalCultivationArea: map['totalCultivationArea']?.toDouble() ?? 0.0,
       location: LocationModel.fromMap(map['location'] ?? {}),
       modules: map['modules'] != null

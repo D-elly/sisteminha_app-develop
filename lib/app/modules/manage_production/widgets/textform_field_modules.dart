@@ -39,7 +39,7 @@ class TextformFieldModules extends StatelessWidget {
             valueListenable: _selectedModule,
             builder: (_, moduleValue, __) {
               return DropdownButtonFormField(
-                value: moduleValue,
+                initialValue: moduleValue,
                 validator: Validatorless.required('Módulo obrigatório'),
                 hint: Text(
                   'Selecione o módulo',

@@ -46,15 +46,6 @@ class _FaqPageState extends State<FaqPage> {
               const SizedBox(
                 height: 12,
               ),
-              ListTile(
-                leading: const Icon(Icons.forum_outlined),
-                title: const Text('Fórum de dúvidas'),
-                subtitle: const Text('Perguntas dos produtores e respostas dos multiplicadores'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const ForumPage()),
-                ),
-              ),
               const SizedBox(height: 12),
               SisteminhaAppSearchTextField(
                 onChanged: _onSearchChanged,
@@ -76,6 +67,15 @@ class _FaqPageState extends State<FaqPage> {
               FaqList(searchQuery: _searchQuery),
               const SizedBox(
                 height: 20,
+              ),
+              ListTile(
+                leading: const Icon(Icons.forum_outlined),
+                title: const Text('Fórum de dúvidas'),
+                //subtitle: const Text('Perguntas dos produtores e respostas dos multiplicadores'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const ForumPage()),
+                ),
               ),
             ],
           ),

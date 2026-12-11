@@ -48,7 +48,7 @@ class FormfieldManageProducers extends StatelessWidget {
             valueListenable: _selectedValue,
             builder: (_, value, __) {
               return DropdownButtonFormField(
-                value: value,
+                initialValue: value,
                 validator: Validatorless.required(_validatorText),
                 hint: Text(
                   _hintText,

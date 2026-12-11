@@ -6,10 +6,6 @@ final List<Map<String, String>> mockFaq = const [
   },
   {
     'question': 'Quais os módulos do sisteminha...',
-    'answer': 'A resposta para esta pergunta...',
-  },
-  {
-    'question': 'Quais os módulos do sisteminha...',
-    'answer': 'A resposta para esta pergunta...',
+    'answer': 'O Sisteminha Embrapa conta hoje com um total de 15 módulos, que vão da produção de peixes a carvoaria artesanal, se adaptando as necessidades e preferências da familia',
   },
 ];

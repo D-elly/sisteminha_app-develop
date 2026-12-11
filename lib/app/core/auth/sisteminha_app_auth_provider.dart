@@ -51,6 +51,15 @@ class SisteminhaAppAuthProvider extends ChangeNotifier {
               .doc(user.uid)
               .get();
 
+          // Durante o cadastro a conta já existe, mas o perfil ainda está
+          // sendo gravado: a tela de cadastro navega quando terminar, e
+          // mostra o erro se a gravação falhar.
+          if (!documentSnapshot.exists && _userService.registering) {
+            _logger.d("Cadastro em andamento; aguardando a tela de cadastro.");
+
+            return;
+          }
+
           final isMultiplierDoc =
               documentSnapshot.data()?['isMultiplier'] ?? false;
 

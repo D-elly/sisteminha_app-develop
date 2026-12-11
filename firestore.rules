@@ -5,22 +5,63 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
-    match /producers/{uid} {
+    // Administradores: um documento em admins/{uid}, criado só pelo Firebase
+    // Console (nenhum cliente pode gravar aqui).
+    function admin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    match /admins/{uid} {
       allow get: if ownProfile(uid);
+    }
+
+    match /producers/{uid} {
+      allow get: if ownProfile(uid) || admin();
+      // Administradores listam os pedidos pendentes.
+      allow list: if admin();
       allow create: if ownProfile(uid)
         && request.resource.data.get('isMultiplier', false) == false
-        && request.resource.data.get('invitation', false) == false;
+        && request.resource.data.get('invitation', false) == false
+        && request.resource.data.get('multiplierRequest', null) == null;
 
       // O convite é concedido pela administração. O produtor pode aceitá-lo
       // ou recusá-lo uma vez, enquanto continua podendo editar seu cadastro.
+      // Ele também pode pedir para virar multiplicador; o pedido fica
+      // pendente até um administrador aprovar (convite) ou recusar.
       allow update: if ownProfile(uid) && (
         !request.resource.data.diff(resource.data).affectedKeys()
-          .hasAny(['invitation', 'isMultiplier'])
+          .hasAny(['invitation', 'isMultiplier', 'multiplierRequest', 'multiplierRequestedAt'])
         || (resource.data.get('invitation', false) == true
           && resource.data.get('isMultiplier', false) == false
           && request.resource.data.invitation == false
-          && request.resource.data.isMultiplier is bool)
+          && request.resource.data.isMultiplier is bool
+          && !request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(['multiplierRequest', 'multiplierRequestedAt']))
+        || (request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['multiplierRequest', 'multiplierRequestedAt'])
+          && resource.data.get('isMultiplier', false) == false
+          && resource.data.get('invitation', false) == false
+          && resource.data.get('multiplierRequest', null) != 'pending'
+          && request.resource.data.multiplierRequest == 'pending'
+          && request.resource.data.multiplierRequestedAt == request.time)
       );
+
+      // O administrador revisa um pedido pendente: aprovar concede o convite
+      // e apaga o pedido; recusar marca o pedido como recusado.
+      allow update: if admin()
+        && resource.data.get('multiplierRequest', null) == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['invitation', 'multiplierRequest', 'multiplierRequestedAt'])
+        && (
+          (request.resource.data.get('invitation', false) == true
+            && request.resource.data.get('multiplierRequest', null) == null
+            && request.resource.data.get('multiplierRequestedAt', null) == null)
+          || (request.resource.data.get('invitation', false) == resource.data.get('invitation', false)
+            && request.resource.data.multiplierRequest == 'rejected'
+            && request.resource.data.get('multiplierRequestedAt', null)
+              == resource.data.get('multiplierRequestedAt', null))
+        );
     }
 
     function forumMember() {
@@ -46,10 +87,15 @@ service cloud.firestore {
       allow read: if forumMember();
       allow create: if forumMember() && multiplier() == false && validPost();
 
+      // Mensagens do chat da pergunta: o produtor que a criou e os
+      // multiplicadores conversam; os demais membros só leem.
       match /answers/{answer} {
         allow read: if forumMember();
-        allow create: if forumMember() && multiplier() == true && validPost()
-          && exists(/databases/$(database)/documents/forumQuestions/$(question));
+        allow create: if forumMember() && validPost()
+          && exists(/databases/$(database)/documents/forumQuestions/$(question))
+          && (multiplier() == true
+            || get(/databases/$(database)/documents/forumQuestions/$(question))
+              .data.authorId == request.auth.uid);
       }
     }
   }

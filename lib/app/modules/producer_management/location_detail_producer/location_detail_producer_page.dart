@@ -63,7 +63,7 @@ class _LocationDetailProducerPageState extends State<LocationDetailProducerPage>
   }
 
   Future<LocationModel> _getAddressFromLatLng(LatLng position) async {
-    final placemark = await placemarkFromCoordinates(
+    final placemark = await Geocoding().placemarkFromCoordinates(
       position.latitude,
       position.longitude,
     );

@@ -27,16 +27,31 @@ class UserRepositoryImpl implements UserRepository {
         _firebaseStorage = firebaseStorage,
         _logger = logger;
 
+  bool _registering = false;
+
+  @override
+  bool get registering => _registering;
+
   @override
   Future<User?> register(
       String email, String password, UserModel userData, XFile? image) async {
     _logger.d("Iniciando registro de usuário: email=$email");
 
-    try {
-      final userCredential = await _firebaseAuth.createUserWithEmailAndPassword(
-          email: email, password: password);
+    _registering = true;
 
-      final user = userCredential.user;
+    try {
+      // Se uma tentativa anterior criou a conta mas não gravou o perfil, o
+      // usuário continua logado: reaproveita a conta em vez de recriá-la.
+      var user = _firebaseAuth.currentUser;
+
+      if (user == null || user.email != email) {
+        final userCredential = await _firebaseAuth
+            .createUserWithEmailAndPassword(email: email, password: password);
+
+        user = userCredential.user;
+      } else {
+        _logger.w("Conta já criada sem perfil; gravando o perfil novamente");
+      }
 
       if (user != null) {
         await user.updateDisplayName(userData.name);
@@ -46,32 +61,51 @@ class UserRepositoryImpl implements UserRepository {
         final documentReference =
             _firebaseFirestore.collection('producers').doc(userUID);
 
-        await documentReference.set(userData.toMap());
+        try {
+          await documentReference.set(userData.toMap());
+        } on FirebaseException catch (e, s) {
+          _logger.e("Erro ao gravar o perfil no Firestore: ${e.code}",
+              error: e, stackTrace: s);
+
+          throw AuthException(
+            message: e.code == 'permission-denied'
+                ? 'O banco de dados recusou seu cadastro (permission-denied). Verifique as regras do Firestore.'
+                : 'Não foi possível salvar seu cadastro (${e.code}). Toque em Finalizar para tentar de novo.',
+          );
+        }
 
         _logger.i("Usuário criado com sucesso no Firestore: userUID=$userUID");
 
+        // A foto é opcional: se o envio falhar, o cadastro continua válido.
         if (image != null) {
-          final String filePath = 'images/$userUID/${image.name}';
+          try {
+            final String filePath = 'images/$userUID/${image.name}';
 
-          final uploadTask =
-              _firebaseStorage.ref().child(filePath).putFile(File(image.path));
+            final uploadTask = _firebaseStorage
+                .ref()
+                .child(filePath)
+                .putFile(File(image.path));
 
-          final snapshot = await uploadTask.whenComplete(() {});
+            final snapshot = await uploadTask.whenComplete(() {});
 
-          final String downloadUrl = await snapshot.ref.getDownloadURL();
+            final String downloadUrl = await snapshot.ref.getDownloadURL();
 
-          await documentReference.set({
-            'imageUrl': downloadUrl,
-          }, SetOptions(merge: true));
+            await documentReference.set({
+              'imageUrl': downloadUrl,
+            }, SetOptions(merge: true));
 
-          await user.updatePhotoURL(downloadUrl);
-          _logger.i("Imagem de perfil enviada: url=$downloadUrl");
+            await user.updatePhotoURL(downloadUrl);
+            _logger.i("Imagem de perfil enviada: url=$downloadUrl");
+          } catch (e, s) {
+            _logger.e("Falha ao enviar a foto de perfil; cadastro mantido",
+                error: e, stackTrace: s);
+          }
         }
       }
 
-      await Future.delayed(const Duration(seconds: 1));
-
       return user;
+    } on AuthException {
+      rethrow;
     } on FirebaseAuthException catch (e, s) {
       _logger.e("Erro em register", error: e, stackTrace: s);
 
@@ -87,7 +121,9 @@ class UserRepositoryImpl implements UserRepository {
     } catch (e, s) {
       _logger.e("Erro inesperado em register", error: e, stackTrace: s);
 
-      throw AuthException(message: 'Erro ao registrar usuário');
+      throw AuthException(message: 'Erro ao registrar usuário: $e');
+    } finally {
+      _registering = false;
     }
   }
 

@@ -200,7 +200,7 @@ class ProducerManagementController extends DefaultChangeNotifier {
 
       _logger.d("Convertendo coordenadas em endereço (placemark)...");
 
-      final placemark = await placemarkFromCoordinates(
+      final placemark = await Geocoding().placemarkFromCoordinates(
         position.latitude,
         position.longitude,
       );

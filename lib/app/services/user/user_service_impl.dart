@@ -12,6 +12,9 @@ class UserServiceImpl implements UserService {
       : _userRepository = userRepository;
 
   @override
+  bool get registering => _userRepository.registering;
+
+  @override
   Future<User?> register(
           String email, String password, UserModel user, XFile? image) =>
       _userRepository.register(email, password, user, image);

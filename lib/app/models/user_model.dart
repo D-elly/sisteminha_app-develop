@@ -13,6 +13,9 @@ class UserModel {
   final String association;
   final bool isAssociated;
   final bool invitation;
+  /// Pedido para virar multiplicador: null, 'pending' ou 'rejected'.
+  /// Não entra em toMap: só é gravado pelo fluxo de pedido e aprovação.
+  final String? multiplierRequest;
 
   UserModel({
     required this.name,
@@ -25,6 +28,7 @@ class UserModel {
     required this.association,
     required this.isAssociated,
     this.invitation = false,
+    this.multiplierRequest,
   });
 
   Map<String, dynamic> toMap() {
@@ -54,6 +58,7 @@ class UserModel {
       association: map['association'] ?? '',
       isAssociated: map['isAssociated'] ?? false,
       invitation: map['invitation'] ?? false,
+      multiplierRequest: map['multiplierRequest'] as String?,
     );
   }
 

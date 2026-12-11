@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -7,6 +8,7 @@ import '../../core/ui/styles/app_urls.dart';
 import '../../core/ui/styles/colors_app.dart';
 import '../../core/ui/styles/text_styles.dart';
 import 'home_controller.dart';
+import 'multiplier_requests_page.dart';
 import 'widgets/home_card.dart';
 
 class HomePage extends StatelessWidget {
@@ -126,27 +128,38 @@ class HomePage extends StatelessWidget {
             StreamBuilder(
               stream: _homeController.streamGetUser(),
               builder: (context, snapshot) {
-                return InkWell(
-                  onTap: (snapshot.data?.invitation != null &&
-                              snapshot.data!.invitation) &&
-                          (snapshot.data?.isMultiplier != null &&
-                              snapshot.data!.isMultiplier == false)
-                      ? () {
-                          Navigator.of(context).pushNamed('/home/invitation');
-                        }
-                      : null,
-                  child: HomeCard(
+                final user = snapshot.data;
+                if (user == null) return const SizedBox.shrink();
+                return BecomeMultiplierTile(
+                  isMultiplier: user.isMultiplier,
+                  invitation: user.invitation,
+                  request: user.multiplierRequest,
+                  card: (subtitle, notification) => HomeCard(
                     title: 'Torne-se Multiplicador',
-                    subtitle: 'Você foi convidado, abra!',
+                    subtitle: subtitle,
                     icon: AppIcons.i.markEmailUnread,
-                    notification: (snapshot.data?.invitation != null &&
-                            snapshot.data!.invitation) &&
-                        (snapshot.data?.isMultiplier != null &&
-                            snapshot.data!.isMultiplier == false),
+                    notification: notification,
                   ),
                 );
               },
             ),
+            if (FirebaseAuth.instance.currentUser case final user?)
+              StreamBuilder<bool>(
+                stream: MultiplierRequests.isAdmin(user.uid),
+                builder: (context, admin) {
+                  if (admin.data != true) return const SizedBox.shrink();
+                  return InkWell(
+                    onTap: () => Navigator.of(context)
+                        .pushNamed('/home/multiplier_requests'),
+                    child: HomeCard(
+                      title: 'Pedidos de multiplicador',
+                      subtitle: 'Aprovar ou recusar pedidos',
+                      icon: AppIcons.i.listProductors,
+                      notification: false,
+                    ),
+                  );
+                },
+              ),
             const SizedBox(
               height: 20,
             ),

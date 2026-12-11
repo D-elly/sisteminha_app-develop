@@ -4,6 +4,9 @@ import 'package:image_picker/image_picker.dart';
 import '../../models/user_model.dart';
 
 abstract interface class UserRepository {
+  /// Verdadeiro enquanto um cadastro grava o perfil no Firestore.
+  bool get registering;
+
   Future<User?> register(
     String email,
     String password,

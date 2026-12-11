@@ -39,6 +39,7 @@ class _RegisterPage2State extends State<RegisterPage2> with Loader, Messages {
   bool _galinheiro = false;
   bool _minhocario = false;
   bool _composteira = false;
+  bool _finished = false;
 
   @override
   void initState() {
@@ -46,6 +47,8 @@ class _RegisterPage2State extends State<RegisterPage2> with Loader, Messages {
 
     context.read<RegisterController>().addListener(
       () {
+        if (!mounted) return;
+
         final registerController = context.read<RegisterController>();
 
         final isSuccess = registerController.isSuccess;
@@ -59,6 +62,12 @@ class _RegisterPage2State extends State<RegisterPage2> with Loader, Messages {
         }
 
         if (isSuccess) {
+          if (_finished) return;
+          _finished = true;
+          Navigator.of(context).pushNamedAndRemoveUntil(
+            '/bottom_navigator_bar_for_producer',
+            (route) => false,
+          );
         } else if (error != null && error.isNotEmpty) {
           showError(error);
         }
